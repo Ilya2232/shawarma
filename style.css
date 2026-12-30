@@ -64,3 +64,8 @@ footer{padding-bottom:60px}
 
 article img{display:block;width:calc(100% + 44px);height:auto;margin:-22px -22px 20px;border-radius:19px 19px 0 0}
 @media(min-width:1180px){#food{grid-template-columns:repeat(4,1fr)}article p{min-height:100px}article{padding:16px}article img{width:calc(100% + 32px);margin:-16px -16px 18px}article button{padding-inline:11px}}
+header{background:white;color:var(--green)}
+.brand{display:block;overflow:hidden;width:clamp(130px,40vw,208px)}
+.brand img{display:block;width:137%;height:auto;margin-left:-24%}
+nav a{display:flex;align-items:center;min-height:44px}
+@media(min-width:760px){nav{min-height:98px}#menu,footer{scroll-margin-top:98px}}
