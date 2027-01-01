@@ -1,12 +1,31 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Шаурма по-братски в Караганде — меню и заказ</title><meta name="description" content="Выберите шаурму, закуски и напитки в Караганде. Самовывоз с Нуркена Абдирова, 38 или доставка."><link rel="stylesheet" href="style.css?v=5"><script defer src="menu.js"></script><script defer src="app.js?v=6"></script><link rel="icon" href="images/brother.webp"></head>
-<body id="top"><header><nav><a class="brand" href="#top"><img fetchpriority="high" src="images/brother.webp" width="60" height="60" alt=""><span>Шаурма<br>по-братски</span></a><a href="#menu">Меню</a><a href="#contacts">Контакты</a><button class="basket">Корзина</button></nav></header>
-<main><section class="story"><div class="hero"><div class="intro"><h1>Шаурма<br>по-братски</h1><p>Заворачиваем мясо с гриля и свежие овощи в хрустящий лаваш.</p><a class="cta" href="#menu">Собрать заказ</a><small>Караганда, Нуркена Абдирова, 38<br>Ежедневно с 10:00 до 23:00</small></div><img class="wrap" fetchpriority="high" src="images/hero.webp" alt="Шаурма с курицей и овощами в поджаренном лаваше"><div class="parts" aria-hidden="true"><h2>Что внутри?</h2><canvas width="1000" height="1000"></canvas></div><div class="finish"><h2>Готово!</h2><a class="cta" href="#menu">Выбрать шаурму</a></div></div></section>
-<section id="menu"><h2>Меню</h2><div id="tabs"></div><div id="food"></div></section></main>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Шаурма по-братски в Караганде — меню и заказ</title><meta name="description" content="Выберите шаурму, закуски и напитки в Караганде. Самовывоз с Нуркена Абдирова, 38 или доставка."><link rel="stylesheet" href="style.css?v=8"><script defer src="menu.js"></script><script defer src="app.js?v=8"></script><link rel="icon" href="images/brother.webp"></head>
+<body id="top">
+<header><nav>
+<div class="links"><a href="#menu">Меню</a><a href="#contacts">Контакты</a></div>
+<a class="brand" href="#top"><img fetchpriority="high" src="images/brother.webp" width="60" height="60" alt=""><h1>Шаурма<br>по-братски</h1></a>
+<button class="basket">Корзина</button><a class="mobileContact" href="#contacts">Адрес</a>
+</nav></header>
+<main>
+<section class="banner"><div id="film"><img src="images/banner.webp" fetchpriority="high" alt="Шаурма с курицей, овощами и чесночным соусом"><div id="stage" aria-hidden="true"><canvas width="1000" height="1000"></canvas></div><button id="again">Повторить</button></div>
+<div class="caption"><strong class="tagline">Заворачиваем мясо с гриля и свежие овощи в хрустящий лаваш.</strong><span>Караганда, Нуркена Абдирова, 38<br>Ежедневно с 10:00 до 23:00</span><a class="cta" href="#menu">Собрать заказ</a></div></section>
+<section class="quick" aria-label="Как получить заказ">
+<div id="modes"><button id="deliver">Доставка</button><button id="pickup">Самовывоз</button></div>
+<label id="destination"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><input id="street" aria-label="Адрес доставки" placeholder="Указать адрес доставки" autocomplete="street-address"></label>
+<a href="#contacts" id="point">Нуркена Абдирова, 38</a>
+</section>
+<div class="rail"><button id="prev" aria-label="Предыдущие блюда"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M13 3L6 10l7 7" stroke="currentColor" fill="none" stroke-width="2"/></svg></button><section id="stories" aria-label="О блюдах">
+
+</section>
+<button id="next" aria-label="Следующие блюда"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M7 3l7 7-7 7" stroke="currentColor" fill="none" stroke-width="2"/></svg></button></div><section id="menu"><h2>Меню</h2><div id="tabs"></div><div id="food"></div></section></main>
 <footer id="contacts"><h2>Контакты</h2>Караганда, проспект Нуркена Абдирова, 38<p>Ежедневно с 10:00 до 23:00</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Караганда%20Нуркена%20Абдирова%2038" target="_blank" rel="noopener">Открыть на карте</a><small>Учебный проект. Меню, цены и часы работы приведены для примера. Изображения созданы с помощью ИИ.</small></footer>
 <div id="bar"><span id="summary"></span><button class="basket">Корзина</button></div>
 <dialog id="box" aria-label="Корзина"><button id="close" aria-label="Закрыть">×</button><h2>Корзина</h2><div id="lines"></div><h3 id="total"></h3>
 <form id="order"><label>Имя<input id="person" required pattern=".*\S.*" autocomplete="name"></label><label>Как получить<select id="method"><option>Самовывоз</option><option>Доставка</option></select></label><label hidden id="where">Адрес доставки<input id="address" pattern=".*\S.*"></label><label>Комментарий<textarea id="note" rows="3"></textarea></label><button>Заказать</button> <button type="button" id="copy">Скопировать заказ</button></form><p id="status" role="status"></p><textarea hidden id="manual" readonly aria-label="Текст заказа"></textarea></dialog></body></html>
+
+
+
+
 
 
 

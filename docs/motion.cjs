@@ -1,21 +1,35 @@
-const {chromium}=require('playwright'),assert=require('node:assert')
-;(async()=>{
- const b=await chromium.launch()
- try{
- await Promise.all([360,1440].map(async width=>{
- const p=await b.newPage({viewport:{width,height:800},deviceScaleFactor:width===360?.75:.36})
- await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
- for(const [i,selector] of ['.intro','.parts','.finish','.intro'].entries()){
- await p.waitForFunction(s=>getComputedStyle(document.querySelector(s)).opacity==='1',selector,{timeout:7500})
- assert.equal(await p.evaluate(()=>scrollY),0)
- if(i<3)await p.screenshot({path:'docs/motion'+width+i+'.png'})
- }
- await p.locator('.intro a').click({timeout:2000})
- assert(p.url().endsWith('#menu'))
- await p.emulateMedia({reducedMotion:'reduce'})
- await p.waitForSelector('.parts',{state:'hidden'})
- console.log(width,'autoplay, return, menu, reduced motion OK')
- }))
- }finally{await b.close()}
-})()
+const {chromium}=require('playwright'),assert=require('assert')
+;(async()=>{const b=await chromium.launch()
+try{await Promise.all([360,1440].map(async width=>{
+const p=await b.newPage({viewport:{width,height:1000},deviceScaleFactor:width===360?.9:.5})
+p.setDefaultTimeout(2500)
+p.on('pageerror',e=>console.log(e.message))
+await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+await p.waitForTimeout(1600)
+await p.screenshot({path:'docs/store'+width+'.png'})
+assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+
+assert.equal(await p.locator('article').count(),12)
+assert(await p.evaluate(()=>[...document.querySelectorAll('article img')].every(i=>i.naturalWidth>0)))
+assert.equal(await p.locator('article').last().locator('input').count(),3)
+assert.equal(await p.locator('#stage').evaluate(e=>getComputedStyle(e).opacity),'1')
+await p.waitForFunction(()=>document.querySelector('#again').textContent==='Повторить',null,{timeout:8000})
+await p.click('#again');await p.waitForTimeout(400);await p.click('#again')
+assert.equal(await p.locator('#stage').evaluate(e=>getComputedStyle(e).opacity),'0')
+await p.locator('article').last().locator('summary').click()
+await p.locator('article').last().locator('input').last().check()
+await p.locator('article').last().locator('button').click()
+await p.reload()
+assert(await p.evaluate(()=>total===1200&&cart['19-3']===1))
+await p.fill('#street','Караганда 38')
+await p.click('#stories button:nth-child(2)')
+assert.equal(await p.locator('article h3').first().innerText(),'Картофель фри')
+await p.locator('article button').first().click()
+await p.click(width===360?'#bar button':'nav button')
+assert.equal(await p.inputValue('#address'),'Караганда 38')
+await p.click('#close');await p.click('#pickup')
+assert(await p.isHidden('#where'))
+console.log(width,'OK')
+}))}finally{await b.close()}})()
+
 

@@ -4,7 +4,7 @@ let cart={}
 function parse(k){
  const [i,...opts]=k.split('-').map(Number)
  const [name,,price,g]=items[i]
- if([i,...opts].join('-')!==k||opts.some((v,j)=>g||!extras[v]||j&&v<=opts[j-1]))throw Error()
+ if([i,...opts].join('-')!==k||opts.some((v,j)=>g||(items[i][4]&&v===2)||!extras[v]||j&&v<=opts[j-1]))throw Error()
  return [name+(opts.length?' ('+opts.map(v=>extras[v][0]).join(', ')+')':''),price+opts.reduce((a,v)=>a+extras[v][1],0)]
 }
 try{
@@ -18,7 +18,7 @@ function menu(g){
  items.forEach(([name,desc,price,group],i)=>{
  if(group!==g)return
  const a=document.createElement('article')
- a.innerHTML='<img width=380 height=336 src="images/dish-'+i+'.webp" alt="'+name+'"><h3>'+name+'</h3><p>'+desc+'</p>'+(g?'':'<details><summary>Добавки</summary>'+extras.map(([label,p],j)=>`<label><input type="checkbox" value="${j}">${label} · ${money(p)}</label>`).join('')+'</details>')+'<div><b></b><button>Добавить +</button></div>'
+ a.innerHTML='<img width=380 height=336 src="images/dish-'+i+'.webp" alt="'+name+'"><h3>'+name+'</h3><p>'+desc+'</p>'+(g?'':'<details><summary>Добавки</summary>'+extras.map(([label,p],j)=>items[i][4]&&j===2?'':`<label><input type="checkbox" value="${j}">${label} · ${money(p)}</label>`).join('')+'</details>')+'<div><b></b><button>Добавить +</button></div>'
  const id=()=>[i,...Array.from(a.querySelectorAll(':checked'),el=>el.value)].join('-')
  a.onchange=()=>a.querySelector('b').textContent=money(parse(id())[1])
  a.onchange()
@@ -78,11 +78,40 @@ $('copy').onclick=async()=>{
 menu(0);render()
 
 
-// Однократное вступление без прокрутки страницы.
+function syncMode(){
+ $('deliver').setAttribute('aria-pressed',delivery())
+ $('pickup').setAttribute('aria-pressed',!delivery())
+ $('destination').hidden=!delivery()
+ $('point').hidden=delivery()
+ $('street').value=$('address').value
+}
+function setMode(index){
+ $('method').selectedIndex=index
+ $('method').onchange()
+ syncMode()
+ clearStatus()
+}
+$('deliver').onclick=()=>setMode(1)
+$('pickup').onclick=()=>setMode(0)
+$('street').oninput=()=>{$('address').value=$('street').value;clearStatus()}
+$('method').addEventListener('change',syncMode)
+$('address').addEventListener('input',syncMode)
+setMode(1)
+for(const i of [13,4,9,16,12,6,10]){
+ const card=document.createElement('button')
+ const [name,,price,g]=items[i]
+ card.innerHTML='<span>'+name+'<small>'+money(price)+'</small></span><img src="images/dish-'+i+'.webp" alt="">'
+ card.onclick=()=>{
+  menu(g)
+  const row=Array.from($('food').children).find(el=>el.querySelector('h3').textContent===name)
+  row.scrollIntoView({block:'center'})
+  row.querySelector('button').focus({preventScroll:true})
+ }
+ $('stories').append(card)
+}
 ;(()=>{
- const story=document.querySelector('.story'),hero=story.firstElementChild
- const [intro,wrap,parts,finish]=hero.children
- const canvas=parts.querySelector('canvas'),ctx=canvas.getContext('2d')
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const canvas=$('film').querySelector('canvas'),ctx=canvas.getContext('2d')
  const bread=document.createElement('canvas')
  bread.width=bread.height=600
  const dough=bread.getContext('2d')
@@ -166,64 +195,49 @@ menu(0);render()
   })
  }
 
- const motion=matchMedia('(prefers-reduced-motion: reduce)')
- let frame=0,geometry,start
- function measure(){
-  story.classList.add('active')
-  for(const el of [intro,wrap,parts,finish])el.removeAttribute('style')
-  geometry=null;intro.inert=false;finish.inert=true
-  if(getComputedStyle(parts).display==='none'||motion.matches||intro.offsetHeight+30>hero.clientHeight){
-   story.classList.remove('active')
-   return
+
+
+ const ready=Promise.all(layers.map(im=>im.decode())).then(()=>true,()=>false)
+ const stage=$('stage'),replay=$('again')
+ let frame,sequence=0
+ async function play(manual=false){
+  const id=++sequence
+  cancelAnimationFrame(frame)
+  stage.style.opacity=0
+  replay.textContent='Повторить'
+  if(!await ready){replay.hidden=true;return}
+  if(sequence!==id||motion.matches&&!manual)return
+  replay.textContent='Пропустить'
+  const start=performance.now()+(manual?0:450)
+  function draw(now){
+   const t=Math.max(0,(now-start)/7350)
+   const ease=(a,b)=>{const n=Math.max(0,Math.min(1,(t-a)/(b-a)));return n*n*(3-2*n)}
+   stage.style.opacity=ease(.015,.16)-ease(.818,.89)
+   assemble(ease,t)
+   if(t<.89)frame=requestAnimationFrame(draw)
+   else replay.textContent='Повторить'
   }
-  const mobile=innerWidth<760
-  geometry={
-   x:hero.clientWidth/2-wrap.offsetLeft-wrap.offsetWidth/2,
-   y:hero.clientHeight*(mobile?.47:.51)-wrap.offsetTop-wrap.offsetHeight/2,
-   scale:Math.min(1,hero.clientHeight*.46/Math.min(wrap.offsetHeight,wrap.offsetWidth/1.5)),mobile}
-  if(start!==undefined && !frame)frame=requestAnimationFrame(draw)
- }
- function draw(now){
-  frame=0
-  if(!geometry)return
-  const {x,y,scale,mobile}=geometry
-  const elapsed=Math.max(0,now-start)
-  const t=Math.min(1,elapsed/6500)
-  const back=Math.min(1,Math.max(0,(elapsed-7300)/700))
-  const reset=back*back*(3-2*back)
-  const ease=(a,b)=>{const n=Math.min(1,Math.max(0,(t-a)/(b-a)));return n*n*(3-2*n)}
-  const enter=ease(0,.21)*(1-reset),spread=ease(0,.21)-ease(.79,.94)
-  intro.style.opacity=1-ease(0,.16)+reset
-  intro.style.transform='translateY('+(-85*enter)+'px)'
-  intro.inert=t>.08 && reset<.65
-  wrap.style.transform='translate('+x*enter+'px,'+y*enter+'px) rotate('+(-16*spread)+'deg) scale('+(1+(scale-1)*enter-.35*spread)+')'
-  wrap.style.opacity=1-ease(.04,.17)+ease(.855,.943)
-  parts.style.opacity=ease(.01,.16)-ease(.85,.93)
-  assemble(ease,t)
-  parts.firstElementChild.textContent=t<.32?'Что внутри?':t<.56?'Собираем':'Заворачиваем'
-  parts.firstElementChild.style.opacity=1-ease(.29,.32)+ease(.32,.35)-ease(.53,.56)+ease(.56,.59)
-  finish.style.opacity=ease(.89,.96)*(1-reset)
-  finish.inert=t<.9 || reset>.1
-  finish.lastElementChild.style.pointerEvents=!finish.inert?'auto':'none'
-  if(back<1)frame=requestAnimationFrame(draw)
-  else start=undefined
- }
- addEventListener('resize',measure)
- motion.addEventListener('change',()=>{start=undefined;measure()})
- measure()
- addEventListener('load',async()=>{
-  await document.fonts.ready
-  try{await Promise.all(layers.map(img=>img.decode()))}catch{return}
-  measure()
-  if(!geometry||scrollY>0||hero.contains(document.activeElement))return
-  start=performance.now()+650
   frame=requestAnimationFrame(draw)
- },{once:true})
+ }
+ replay.onclick=()=>{
+  if(replay.textContent==='Повторить')return play(true)
+  cancelAnimationFrame(frame)
+  stage.style.opacity=0
+  replay.textContent='Повторить'
+ }
+ motion.addEventListener('change',()=>play())
+ play()
 })()
 
-
-
-
-
-
+const rail=$('stories')
+function updateRail(){
+ $('prev').disabled=rail.scrollLeft<2
+ $('next').disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2
+}
+for(const [id,dir] of [['prev',-1],['next',1]]){
+ $(id).onclick=()=>rail.scrollBy({left:dir*(rail.firstElementChild.offsetWidth+12),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+}
+rail.addEventListener('scroll',updateRail)
+addEventListener('resize',updateRail)
+updateRail()
 
